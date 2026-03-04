@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic-Tac-Toe - Task-03 - ProDigy Infotech</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        color: white;
+    }
+
+    .container {
+        background: rgba(0, 0, 0, 0.6);
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        width: 350px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+        font-size: 20px;
+        margin-bottom: 5px;
+    }
+
+    h3 {
+        margin-top: 0;
+        font-weight: normal;
+        font-size: 14px;
+    }
+
+    .board {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 20px 0;
+    }
+
+    .cell {
+        width: 90px;
+        height: 90px;
+        background: rgba(255,255,255,0.1);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 40px;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: 0.3s;
+    }
+
+    .cell:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    button {
+        padding: 8px 12px;
+        margin: 5px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .restart { background: #dc3545; color: white; }
+    .mode { background: #17a2b8; color: white; }
+
+    #status {
+        margin-top: 10px;
+        font-weight: bold;
+    }
+
+    footer {
+        margin-top: 15px;
+        font-size: 12px;
+        opacity: 0.8;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>"Tic-Tac-Toe Web Application"</h1>
+    <h3>Monoline Solution Icon | Comillas Negras</h3>
+    <h3>Task-03 | ProDigy Infotech</h3>
+
+    <div class="board" id="board"></div>
+
+    <div id="status">Player X's Turn</div>
+
+    <button class="restart" onclick="restartGame()">Restart</button>
+    <button class="mode" onclick="toggleMode()">Switch to AI Mode</button>
+
+    <footer>ProDigy Infotech</footer>
+</div>
+
+<script>
+    const board = document.getElementById("board");
+    const statusText = document.getElementById("status");
+    let cells = [];
+    let currentPlayer = "X";
+    let gameActive = true;
+    let vsAI = false;
+
+    const winPatterns = [
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
+    ];
+
+    function createBoard() {
+        board.innerHTML = "";
+        cells = [];
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            cell.addEventListener("click", () => handleClick(i));
+            board.appendChild(cell);
+            cells.push(cell);
+        }
+    }
+
+    function handleClick(index) {
+        if (!gameActive || cells[index].textContent !== "") return;
+
+        cells[index].textContent = currentPlayer;
+        checkResult();
+
+        if (vsAI && gameActive && currentPlayer === "O") {
+            setTimeout(aiMove, 500);
+        }
+    }
+
+    function aiMove() {
+        let emptyCells = cells
+            .map((cell, index) => cell.textContent === "" ? index : null)
+            .filter(val => val !== null);
+
+        if (emptyCells.length === 0) return;
+
+        let randomIndex = emptyCells[Math.floor(Math.random() * emptyCells.length)];
+        cells[randomIndex].textContent = "O";
+        checkResult();
+    }
+
+    function checkResult() {
+        for (let pattern of winPatterns) {
+            const [a, b, c] = pattern;
+            if (
+                cells[a].textContent &&
+                cells[a].textContent === cells[b].textContent &&
+                cells[a].textContent === cells[c].textContent
+            ) {
+                statusText.textContent = `Player ${cells[a].textContent} Wins!`;
+                gameActive = false;
+                return;
+            }
+        }
+
+        if (cells.every(cell => cell.textContent !== "")) {
+            statusText.textContent = "It's a Draw!";
+            gameActive = false;
+            return;
+        }
+
+        currentPlayer = currentPlayer === "X" ? "O" : "X";
+        statusText.textContent = `Player ${currentPlayer}'s Turn`;
+    }
+
+    function restartGame() {
+        currentPlayer = "X";
+        gameActive = true;
+        statusText.textContent = "Player X's Turn";
+        createBoard();
+    }
+
+    function toggleMode() {
+        vsAI = !vsAI;
+        restartGame();
+        document.querySelector(".mode").textContent =
+            vsAI ? "Switch to 2 Player Mode" : "Switch to AI Mode";
+    }
+
+    createBoard();
+</script>
+
+</body>
+</html>
